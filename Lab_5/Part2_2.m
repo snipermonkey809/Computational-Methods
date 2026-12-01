@@ -82,8 +82,6 @@ fprintf('Runtime: %.4f seconds\n', runtime);
 
 fprintf('Initial Guess Distance: %.4f m\n', initial_error);
 
-fprintf('Final Cost: %.6f m^2\n', J);
-
 % Function from 2.1
 function J = gps_cost(theta, sats, P, iono)
 
