@@ -2,53 +2,47 @@ clc
 clear
 close all
 
-% Load Data
-
 data = readmatrix("lab5_nist_vtec.csv");
-t = data(:,1);
-vtec = data(:,2);
 
-% From 14th to 18th hour
-idx = (t >= 14) & (t <= 18);
-t_win = t(idx);
-vtec_win = vtec(idx);
+x_all = data(:,1);
+y_all = data(:,2);
 
-% Call in other team's function
-[a0, a1, r2_win] = linear_regression(t_win, vtec_win);
+x = data(85:109,1);
+y = data(85:109,2);
 
-% Report a0 and a1
-fprintf('a0 = %.4f TECU\n', a0);
-fprintf('a1 = %.4f TECU/hr\n', a1);
+[a0, a1, r_sqrd_win] = linear_regression(x, y);
 
-% Evaluate model for window and full day
-vtec_hat_win = a1 * t_win + a0;
-vtec_hat_all = a1 * t + a0;
+% Predictions at window points and across the whole day
+y_hat_win = a0 + a1 * x;
+y_hat_all = a0 + a1 * x_all;
 
-% Calculate RMSE
-rmse_win = sqrt(mean((vtec_win - vtec_hat_win).^2));
-rmse_all = sqrt(mean((vtec - vtec_hat_all).^2));
+fprintf('a_0 = %.4f [TECU]\n', a0);
+fprintf('a_1 = %.4f [TECU/hr]\n', a1);
 
-% Calculate full-day r^2
-vbar = mean(vtec);
-sr = sum((vtec_hat_all - vtec).^2);
-st = sum((vtec - vbar).^2);
-r2_all = 1 - (sr / st);
 
-fprintf('Window r^2: %.4f, RMSE: %.4f\n', r2_win, rmse_win);
-fprintf('Full-day r^2: %.4f, RMSE: %.4f\n', r2_all, rmse_all);
+% Whole Day r^2
+sr_all = sum((y_all - y_hat_all).^2);
+st_all = sum((y_all - mean(y_all)).^2);
+r_sqrd_all = 1 - (sr_all / st_all);
 
-% Plot full-day data and extended fit line
-figure;
-plot(t, vtec, 'b.', 'DisplayName', 'VTEC Data');
-hold on;
-plot(t, vtec_hat_all, 'r-', 'LineWidth', 1.5, 'DisplayName', 'Fitted Line');
-xline(14, 'k--', '14 hr UTC');
-xline(18, 'k--', '18 hr UTC');
-xlabel('Time (Hours UTC)');
-ylabel('VTEC (TECU)');
+% Window and whole-day RMSE
+RMSE_win = sqrt(mean((y - y_hat_win).^2));
+RMSE_all = sqrt(mean((y_all - y_hat_all).^2));
+
+fprintf('Window R^2 = %.4f \n, RMSE = %.4f [TECU]\n', r_sqrd_win, RMSE_win);
+fprintf('Full-Day R^2 = %.4f \n, RMSE = %.4f [TECU]\n', r_sqrd_all, RMSE_all);
+
+figure
+plot(x_all,y_all,'-or', 'DisplayName', 'Whole Model');
+hold on
+plot(x_all, y_hat_all, '-*y', 'DisplayName', 'Linear Fit (14-18 hr)');
+xline(14, '--g', 'DisplayName', '14 hr UTC');
+xline(18, '--g', 'DisplayName', '18 hr UTC');
+xlabel('Time [hours UTC]');
+ylabel('VTEC [TECU]');
+title('NIST VTEC Full-Day Data and 14–18 hr Linear Fit');
 legend('Location', 'best');
-title('TEC Model Fit Across Full Day');
-grid on;
+
 
 function [a0, a1, r] = linear_regression(x, y)
 %%LINEAR_REGRESSION solves for both a values and r^2
