@@ -14,29 +14,38 @@ h = 350; % km
 
 % Use Values in part 1.5 for a0 and a1
 
-a0 = 0; 
+a0 = -58.9654; 
 
-a1 = 0;
+a1 = 5.2659;
 
 times = [14, 16, 18];
 
-vtec_vals = a1 * times + a0;
+vtec_values = a1 * times + a0;
 
 el_deg = 10:90; 
 
-% Compute
+% Compute K
 
 K = (40.3 .* 10.^16) ./ (f1.^2); % m/TECU
 
-fprintf ('K = %.4f m/TECU', K)
+fprintf ('K = %.4f m/TECU \n', K)
 
-vtec = vtec_vals;
+% Calculate Ionosphere delays
+I_1 = iono_delay(el_deg, vtec_values(1));
+I_2 = iono_delay(el_deg, vtec_values(2));
+I_3 = iono_delay(el_deg, vtec_values(3));
 
-I_1 = iono_delay(el_deg, vtec(1), K, R_E, h);
+% Compare Delays
 
-I_2 = iono_delay(el_deg, vtec(2), K, R_E, h);
+fprintf('Delay comparison:\n');
 
-I_3 = iono_delay(el_deg, vtec(3), K, R_E, h);
+fprintf('14:00 \n 10 degrees: %.4f m, \n 90 degrees: %.4f m\n', I_1(1), I_1(end));
+fprintf('16:00 \n 10 degrees: %.4f m, \n 90 degrees: %.4f m\n', I_2(1), I_2(end));
+fprintf('18:00 \n 10 degrees: %.4f m, \n 90 degrees: %.4f m\n', I_3(1), I_3(end));
+
+fprintf('Change over four hours:\n');
+fprintf('10 degrees: %.4f m\n', I_3(1) - I_1(1));
+fprintf('90 degrees: %.4f m\n', I_3(end) - I_1(end));
 
 % Plot
 
@@ -55,7 +64,19 @@ hold off
 
 % Function for I
 
-function I = iono_delay(el_deg, vtec, K, R_E, h)
+function I = iono_delay(el_deg, vtec)
+
+% Initial Conditions
+
+f1 = 1575.42 .* 10.^6; % Hz
+
+R_E = 6371; % km
+
+h = 350; % km
+
+% Compute K
+
+K = (40.3 .* 10.^16) ./ (f1.^2); % m/TECU
 
 % For cosine
 el = deg2rad(el_deg);
