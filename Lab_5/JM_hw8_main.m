@@ -4,7 +4,7 @@ close all;
 
 s = settings;
 s.matlab.appearance.figure.GraphicsTheme.TemporaryValue = "light";
-rng(0);   % fixed seed so the neural net trains the same way every run
+rng(0);
 
 outDir = fullfile(fileparts(mfilename('fullpath')), 'hw 8 plots');
 if ~isfolder(outDir)
@@ -13,11 +13,11 @@ end
 
 %1a
 data = load('lab5_nist_vtec.mat');
-t  = data.nist_vtec.t_hr(:);   % time, hr UTC
-tec = data.nist_vtec.vtec(:);  % vertical TEC, TECU
+t  = data.nist_vtec.t_hr(:);
+tec = data.nist_vtec.vtec(:);
 
 %1b
-[coef, ~] = linearRegression(t, tec);
+[coef, ~] = l_regression(t, tec);
 a0 = coef(1);
 a1 = coef(2);
 linFit = @(tt) a1*tt + a0;
@@ -29,14 +29,12 @@ net = fitrnet(t, tec, ...
     'Standardize', true);
 
 %1d
-tGrid = linspace(min(t), max(t), 1000)';   % smooth curves across the full day
+tGrid = linspace(min(t), max(t), 1000)';
 
 figure; hold on; grid on; box on;
 plot(t, tec, '.', 'Color', [0.4 0.4 0.4], 'DisplayName', 'Measured VTEC');
-plot(tGrid, linFit(tGrid), 'b--', 'LineWidth', 1.5, ...
-    'DisplayName', sprintf('Linear: %.2f t + %.2f', a1, a0));
-plot(tGrid, predict(net, tGrid), 'r-', 'LineWidth', 1.5, ...
-    'DisplayName', 'Neural network (2 x 100, tanh)');
+plot(tGrid, linFit(tGrid), 'b--', 'LineWidth', 1.5, 'DisplayName', sprintf('Linear: %.2f t + %.2f', a1, a0));
+plot(tGrid, predict(net, tGrid), 'r-', 'LineWidth', 1.5, 'DisplayName', 'Neural network (2 x 100, tanh)');
 xlabel('Time [hr UTC]');
 ylabel('VTEC [TECU]');
 title('Whole-Day VTEC: Linear vs. Neural Network Fit');
