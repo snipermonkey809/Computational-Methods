@@ -20,7 +20,7 @@ I = 0;
 
 p0 = lla2ecef_simple(40, -105, 0);
 
-b0 = 0;
+b0 = 10; % b0 = 0 gets stuck in fminsearch
 
 theta0 = [p0; b0];
 
