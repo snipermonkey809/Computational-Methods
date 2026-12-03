@@ -31,7 +31,6 @@ iono_none = @(sats,p) zeros(size(sats,1),1);
 iono_tec = @(sats,p) iono_delay(elevation_deg(sats,p), vtec);
 
 %solving gps position without the TEC correction
-
 theta_none = fminsearch(@(theta) gps_cost(theta, sats, P, iono_none), theta0, options);
 
 p_none = theta_none(1:3);
@@ -40,7 +39,6 @@ b_none = theta_none(4);
 error_none = E * (p_none - p_true);
 
 %solving gps position with the TEC correction
-
 tic
 [theta_tec, J_tec, exitflag_tec, output_tec] = fminsearch(@(theta) gps_cost(theta, sats, P, iono_tec), theta0, options);
 runtime_tec = toc;
@@ -89,7 +87,6 @@ J = mean(residual.^2);
 end
 
 %I function
-
 function I = iono_delay(el_deg, vtec)
 f1 = 1575.42 .* 10.^6; %Hz
 R_E = 6371; %km
