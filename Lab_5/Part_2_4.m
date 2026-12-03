@@ -1,6 +1,6 @@
-% section 2.4
-
-clc; clear; close all
+clc; 
+clear; 
+close all
 
 
 %% data
