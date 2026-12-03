@@ -166,13 +166,13 @@ end
 
 function I = iono_delay(el_deg, vtec)
 
-f1 = 1575.42e6;      % L1 frequency Hz
+f1 = 1575.42e6; 
 
-RE = 6371e3;         % Earth radius m
+RE = 6371e3; 
 
-h = 350e3;           % shell height m
+h = 350e3; 
 
-K = 40.3e16 / f1^2;  % m/TECU
+K = 40.3e16 / f1^2; 
 
 F = 1 ./ sqrt(1 - (RE * cosd(el_deg) / (RE + h)).^2);
 
